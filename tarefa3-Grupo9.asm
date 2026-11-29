@@ -76,6 +76,12 @@ _start:
 
     ; 5. Determinar se a sequência UTF-8 possui 1, 2, 3 ou 4 bytes
     mov al, [byte_arq]
+
+    ; Ignora o byte CR quando a entrada usa o formato CRLF.
+    ; O byte LF seguinte será processado normalmente como 0xA.
+    cmp al, 0x0D
+    je .proximo_caractere
+
     mov bl, al 
     and bl, 10000000b 
     cmp bl, 00000000b
@@ -302,7 +308,6 @@ fecha_arquivo:
     mov rdi, [rbp+16] ; Descritor do arquivo
 
     mov rax, 3
-    mov rdi, r12
     syscall
     test rax, rax
     js .erro
