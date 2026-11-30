@@ -65,8 +65,10 @@ Todos os parâmetros das funções são passados pela pilha, ocupando 8 bytes ca
     \item \texttt{fecha\_arquivo}: fecha o descritor com \texttt{sys\_close}. Devolve 0 ou $-1$.
     \item \texttt{le\_byte\_arquivo}: lê 1 byte do arquivo para o endereço dado. Devolve em \texttt{RAX} a quantidade lida (0 indica fim do arquivo).
     \item \texttt{grava\_string\_arquivo}: calcula o tamanho da string até o NUL e grava no arquivo, incluindo o LF e excluindo o NUL.
-    \item \texttt{gera\_string\_hexadecimal}: converte o valor para hexadecimal maiúsculo com prefixo \texttt{0x}, seguido de LF e NUL. 
+    \item \texttt{gera\_string\_hexadecimal}: converte o valor para hexadecimal maiúsculo com prefixo \texttt{0x}, seguido de LF e NUL.
 \end{enumerate}
+
+Além das funções obrigatórias, foram adicionadas as funções \texttt{erro} e \texttt{erro\_saida} para lidar com casos em que as funções resultam em erro. A primeira retorna o código de saída 1 do programa e a segunda lida com o caso de a abertura de um arquivo de saída falhar, fechando o de entrada antes de encerrar o programa.
 
 \subsubsection*{Fluxo do programa principal}
 \begin{enumerate}
@@ -86,7 +88,7 @@ Todos os parâmetros das funções são passados pela pilha, ocupando 8 bytes ca
 % 2. Testes Realizados -----------------------------------------------
 \section{Testes Realizados}
 
-Os testes foram organizados na pasta \texttt{testes} em dois conjuntos: arquivos de entrada em \texttt{testes/entradas} e resultados corretos em \texttt{testes/saidas\_esperadas}. Para cada caso, o programa foi executado fornecendo o caminho do arquivo de entrada e o caminho de um arquivo temporário de saída. Em seguida, a saída gerada foi comparada byte a byte com o arquivo esperado por meio do comando \texttt{cmp} ou \texttt{diff -u}. Os arquivos esperados foram normalizados para quebras de linha LF, preservando uma linha hexadecimal para cada code point processado.
+Os testes foram organizados na pasta \texttt{testes} em dois conjuntos: arquivos de entrada em \texttt{testes/entradas} e resultados corretos em \texttt{testes/saidas\_esperadas}. Para cada caso, o programa foi executado fornecendo o caminho do arquivo de entrada e o caminho de um arquivo temporário de saída. Em seguida, a saída gerada foi comparada byte a byte com o arquivo esperado por meio do comando \texttt{cmp} ou \texttt{diff -u}. 
 
 Para montar e ligar o programa, os comandos usados foram:
 \begin{verbatim}
@@ -94,7 +96,7 @@ nasm -f elf64 tarefa3-Grupo9.asm -o tarefa3.o
 ld tarefa3.o -o tarefa3
 \end{verbatim}
 
-Os testes cobriram caracteres ASCII, sequências UTF-8 multibyte de 2, 3 e 4 bytes e caracteres misturados com quebras de linha. Em todos os casos, o resultado contém uma representação hexadecimal por linha, com prefixo \texttt{0x} e dígitos hexadecimais maiúsculos. As entradas utilizam CRLF; o programa ignora o byte \texttt{0x0D} e processa o \texttt{0x0A} como quebra de linha, evitando uma representação adicional para o retorno de carro.
+Os testes cobriram caracteres ASCII, sequências UTF-8 multibyte e caracteres misturados com quebras de linha. Em todos os casos, o resultado contém uma representação hexadecimal por linha, com prefixo \texttt{0x} e dígitos hexadecimais maiúsculos. 
 
 \begin{table}[H]
     \centering
@@ -112,7 +114,7 @@ Os testes cobriram caracteres ASCII, sequências UTF-8 multibyte de 2, 3 e 4 byt
 \end{table}
 
 \subsection*{Teste 1: conteúdo ASCII}
-O arquivo \texttt{teste1\_ascii.txt} contém \texttt{ABC xyz 09!}, seguido de CRLF. Os bytes ASCII são decodificados diretamente e cada code point corresponde a uma linha hexadecimal. A saída esperada em \texttt{teste1\_ascii\_saida.txt} é:
+O arquivo \texttt{teste1\_ascii.txt} contém \texttt{ABC xyz 09!}, seguido de LF. Os bytes ASCII são decodificados diretamente e cada code point corresponde a uma linha hexadecimal. A saída esperada em \texttt{teste1\_ascii\_saida.txt} é:
 \begin{verbatim}
 0x41
 0x42
@@ -127,7 +129,7 @@ O arquivo \texttt{teste1\_ascii.txt} contém \texttt{ABC xyz 09!}, seguido de CR
 0x21
 0xA
 \end{verbatim}
-Este caso verifica a representação dos caracteres ASCII em hexadecimal, a conversão da quebra de linha para 0xA e a leitura correta de uma entrada CRLF. O resultado foi aprovado.
+Este caso verifica a representação dos caracteres ASCII em hexadecimal. O resultado foi aprovado.
 
 \subsection*{Teste 2: caracteres UTF-8 multibyte}
 O arquivo \texttt{teste2\_multibyte.txt} contém, nessa ordem, a letra  \texttt{(ç)}, a letra grega sigma \texttt{($\Sigma$)}, o ideograma japonês (\fontencoding{OT1}\selectfont\begin{CJK}{UTF8}{min}県\end{CJK}) e  um \texttt{emoji sorrindo com óculos escuros}. Os valores reconhecidos na saída esperada são:
@@ -141,7 +143,7 @@ O arquivo \texttt{teste2\_multibyte.txt} contém, nessa ordem, a letra  \texttt{
 As quatro primeiras linhas mostram os valores Unicode dos caracteres, na ordem em que aparecem no arquivo, a última linha, 0xA, representa a quebra de linha final. O teste abrange caracteres codificados em sequências de 2, 2, 3 e 4 bytes e verifica a reconstrução de seus valores a partir dos bytes de continuação. O caso foi aprovado.
 
 \subsection*{Teste 3: conteúdo misto}
-O arquivo \texttt{teste3\_misto.txt} contém português, pontuação, dígitos e dois emojis: folha e morango. Cada sequência é processada conforme o tamanho indicado pelo primeiro byte. A saída esperada apresenta os valores Unicode dos caracteres ASCII e acentuados em hexadecimal, os emojis de folha \texttt{(0x1F33F)} e morango \texttt{(0x1F353)} e as quebras de linha \texttt{(0xA)}. Esse caso verifica simultaneamente a identificação de sequências de 1, 2, 3 e 4 bytes no mesmo fluxo de entrada. O resultado foi aprovado.
+O arquivo \texttt{teste3\_misto.txt} contém português, pontuação, dígitos e dois emojis: folha e morango. Cada sequência é processada conforme o tamanho indicado pelo primeiro byte. A saída esperada apresenta os valores Unicode dos caracteres ASCII e acentuados em hexadecimal, os emojis de folha \texttt{(0x1F33F)} e morango \texttt{(0x1F353)} e as quebras de linha \texttt{(0xA)}. O resultado foi aprovado.
 
 \subsection*{Critério de aprovação}
 Um caso é considerado aprovado quando o programa termina com código $0$ e o arquivo produzido é idêntico ao conteúdo correspondente em \texttt{testes/saidas\_esperadas}. Nesse processo, a comparação após a execução é feita com
@@ -150,31 +152,17 @@ ou, para destacar eventuais diferenças, com \texttt{diff -u arquivo\_esperado a
 
 % 3. Dificuldades Encontradas -----------------------------------------
 \section{Dificuldades Encontradas}
-\subsection*{Tratamento do CRLF}
+\subsection*{LF e CRLF}
 
-Os arquivos de entrada fornecidos nos testes utilizam o padrão CRLF para representar o fim de uma linha. Nesse padrão, o fim da linha é formado pelos bytes \texttt{0x0D} (CR, ou retorno de carro) e \texttt{0x0A} (LF, ou nova linha). Como o programa percorre o arquivo byte a byte, a implementação inicial processava o \texttt{0x0D} como um caractere comum e, em seguida, processava o \texttt{0x0A}, produzindo uma linha hexadecimal indevida.
-
-Por exemplo, no final do arquivo multibyte, o texto termina com \texttt{0x0D 0x0A}, mas o resultado observado continha \texttt{0xD} antes de \texttt{0xA}:
-\begin{verbatim}
-0x1F60E
-0xD
-0xA
-\end{verbatim}
-Esse resultado não correspondia à saída esperada, que contém apenas:
-\begin{verbatim}
-0x1F60E
-0xA
-\end{verbatim}
-
-Para resolver o problema, foi inserida uma verificação logo após a leitura de cada byte: quando \texttt{AL} contém \texttt{0x0D}, o programa volta diretamente ao próximo ciclo de leitura, sem reconstruir ou gravar um code point. Dessa forma, o par CRLF é representado apenas pelo \texttt{0xA}, que continua sendo convertido normalmente para \texttt{0xA}. Essa correção preservou a interpretação dos caracteres UTF-8 multibyte e fez os três arquivos de saída coincidirem com os resultados esperados.
+Os arquivos de entrada foram, inicialmente, baixados usando o Windows, de forma que eles continham um \texttt{0x0D} extra antes de cada \texttt{0x0A}, representando o CRLF ao invés do LF. Assim, durante o desenvolvimento, os testes resultavam em diferenças com a saída esperada. A solução para o problema foi baixar de novo os arquivos no Linux e fixar o arquivo com LF usando \texttt{.gitattributes}, de forma que os três arquivos de saída coincidem com os resultados esperados.
 
 % 4. Contribuição dos Integrantes -----------------------------------------
 \section{Contribuição dos Integrantes}
 \begin{enumerate}
-    \item Gabriela: desenvolvimento de \texttt{le\_string + escreve\_string}, Makefile e revisão do relatório.
-    \item Isabela: desenvolvimento de \texttt{gera\_string\_hexadecimal} e do fluxo principal do programa, além da escrita do relatório.
-    \item Viviane: implementação de \texttt{abre\_arquivo + fecha\_arquivo} e \texttt{erro}
-    \item Yoonsik: desenvolvimento de \texttt{le\_byte\_arquivo+grava\_string\_arquivo}, teste do código, correção e escrita da seção de testes e tratamento do CRLF.
+    \item Gabriela: desenvolvimento de \texttt{le\_string} e \texttt{escreve\_string}, Makefile e revisão do relatório.
+    \item Isabela: desenvolvimento de \texttt{gera\_string\_hexadecimal}, do fluxo principal do programa, e escrita do relatório.
+    \item Viviane: implementação de \texttt{abre\_arquivo}, \texttt{fecha\_arquivo} e \texttt{erro}.
+    \item Yoonsik: desenvolvimento de \texttt{le\_byte\_arquivo}, \texttt{grava\_string\_arquivo}, testes e correção do código, escrita dos testes no relatório e diagnóstico do problema do CRLF.
 \end{enumerate}
 
 % 5. Links -----------------------------------------

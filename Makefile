@@ -19,12 +19,5 @@ run: $(TARGET)
 clean:
 	rm -f $(OBJECT) $(TARGET)
 
-.PHONY: all run clean test
-
 test: $(TARGET)
-	printf 'testes/entradas/teste1_ascii.txt\n/tmp/s1.txt\n' | ./$(TARGET) >/dev/null
-	diff testes/saidas_esperadas/teste1_ascii_saida.txt /tmp/s1.txt
-	printf 'testes/entradas/teste2_multibyte.txt\n/tmp/s2.txt\n' | ./$(TARGET) >/dev/null
-	diff testes/saidas_esperadas/teste2_multibyte_saida.txt /tmp/s2.txt
-	printf 'testes/entradas/teste3_misto.txt\n/tmp/s3.txt\n' | ./$(TARGET) >/dev/null
-	diff testes/saidas_esperadas/teste3_misto_saida.txt /tmp/s3.txt
+	@for f in testes/entradas/*.txt; do n=$$(basename $$f .txt); printf "$$f\n/tmp/$${n}_saida.txt\n" | ./$(TARGET) >/dev/null && diff testes/saidas_esperadas/$${n}_saida.txt /tmp/$${n}_saida.txt || exit 1; done
