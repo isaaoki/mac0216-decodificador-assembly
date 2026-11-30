@@ -10,6 +10,7 @@
 \usepackage{listings}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage{CJKutf8}
 
 \onehalfspacing
 
@@ -126,10 +127,10 @@ O arquivo \texttt{teste1\_ascii.txt} contém \texttt{ABC xyz 09!}, seguido de CR
 0x21
 0xA
 \end{verbatim}
-Este caso confirma a conversão dos dígitos maiúsculos, a conversão da quebra de linha para \texttt{0xA} e a leitura correta de uma entrada CRLF. O resultado foi aprovado.
+Este caso verifica a representação dos caracteres ASCII em hexadecimal, a conversão da quebra de linha para 0xA e a leitura correta de uma entrada CRLF. O resultado foi aprovado.
 
 \subsection*{Teste 2: caracteres UTF-8 multibyte}
-O arquivo \texttt{teste2\_multibyte.txt} contém os caracteres \texttt{ç}, \texttt{Sigma}, \texttt{ideograma japonês 県} e \texttt{emoji sorrindo com óculos escuros}. Os valores reconhecidos na saída esperada são:
+O arquivo \texttt{teste2\_multibyte.txt} contém, nessa ordem, a letra  \texttt{(ç)}, a letra grega sigma \texttt{($\Sigma$)}, o ideograma japonês (\fontencoding{OT1}\selectfont\begin{CJK}{UTF8}{min}県\end{CJK}) e  um \texttt{emoji sorrindo com óculos escuros}. Os valores reconhecidos na saída esperada são:
 \begin{verbatim}
 0xE7
 0x3A3
@@ -137,10 +138,10 @@ O arquivo \texttt{teste2\_multibyte.txt} contém os caracteres \texttt{ç}, \tex
 0x1F60E
 0xA
 \end{verbatim}
-Os valores correspondem, respectivamente, a \texttt{ç} (2 bytes), \texttt{símbolo de somatória} (2 bytes), \texttt{caractére chinês} (3 bytes), \texttt{emoji fodinha} (4 bytes) e à quebra de linha final. O resultado confirma a leitura dos bytes de continuação e a reconstrução dos code points com deslocamentos de 6 bits. O resultado foi aprovado.
+As quatro primeiras linhas mostram os valores Unicode dos caracteres, na ordem em que aparecem no arquivo, a última linha, 0xA, representa a quebra de linha final. O teste abrange caracteres codificados em sequências de 2, 2, 3 e 4 bytes e verifica a reconstrução de seus valores a partir dos bytes de continuação. O caso foi aprovado.
 
 \subsection*{Teste 3: conteúdo misto}
-O arquivo \texttt{teste3\_misto.txt} contém português, pontuação, dígitos e dois emojis: folha e morango. Cada sequência é processada conforme o tamanho indicado pelo primeiro byte. A saída esperada inclui os code points ASCII, os caracteres acentuados em UTF-8 e os emojis \texttt{0x1F33F} e \texttt{0x1F353}, além das quebras de linha como \texttt{0xA}. Esse caso verifica simultaneamente a identificação de sequências de 1, 2, 3 e 4 bytes no mesmo fluxo de entrada. O resultado foi aprovado.
+O arquivo \texttt{teste3\_misto.txt} contém português, pontuação, dígitos e dois emojis: folha e morango. Cada sequência é processada conforme o tamanho indicado pelo primeiro byte. A saída esperada apresenta os valores Unicode dos caracteres ASCII e acentuados em hexadecimal, os emojis de folha \texttt{(0x1F33F)} e morango \texttt{(0x1F353)} e as quebras de linha \texttt{(0xA)}. Esse caso verifica simultaneamente a identificação de sequências de 1, 2, 3 e 4 bytes no mesmo fluxo de entrada. O resultado foi aprovado.
 
 \subsection*{Critério de aprovação}
 Um caso é considerado aprovado quando o programa termina com código $0$ e o arquivo produzido é idêntico ao conteúdo correspondente em \texttt{testes/saidas\_esperadas}. Nesse processo, a comparação após a execução é feita com
@@ -170,9 +171,9 @@ Para resolver o problema, foi inserida uma verificação logo após a leitura de
 % 4. Contribuição dos Integrantes -----------------------------------------
 \section{Contribuição dos Integrantes}
 \begin{enumerate}
-    \item Gabriela:
+    \item Gabriela: desenvolvimento de \texttt{le\_string + escreve\_string}, Makefile e revisão do relatório.
     \item Isabela: desenvolvimento de \texttt{gera\_string\_hexadecimal} e do fluxo principal do programa, além da escrita do relatório.
-    \item Viviane:
+    \item Viviane: implementação de \texttt{abre\_arquivo + fecha\_arquivo} e \texttt{erro}
     \item Yoonsik: desenvolvimento de \texttt{le\_byte\_arquivo+grava\_string\_arquivo}, teste do código, correção e escrita da seção de testes e tratamento do CRLF.
 \end{enumerate}
 
